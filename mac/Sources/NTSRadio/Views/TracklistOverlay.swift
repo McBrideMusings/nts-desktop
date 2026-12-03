@@ -60,7 +60,11 @@ struct TracklistOverlay: View {
                 columnHeader
                 ScrollView {
                     VStack(spacing: 0) {
+                        let dividers = model.showDividers
                         ForEach(Array(model.tracklist.tracks.enumerated()), id: \.element.id) { idx, track in
+                            if let divider = dividers[idx] {
+                                ShowDividerRow(divider: divider)
+                            }
                             TrackRow(track: track, playing: idx == currentIndex, lead: model.preferences.trackLead)
                         }
                     }
@@ -81,6 +85,33 @@ struct TracklistOverlay: View {
         .foregroundStyle(Self.colDim)
         .padding(.horizontal, 22)
         .padding(.bottom, 6)
+    }
+}
+
+/// What the heading of an earlier programme's run of tracks says.
+struct ShowDivider: Equatable {
+    let title: String
+    let time: String
+}
+
+private struct ShowDividerRow: View {
+    let divider: ShowDivider
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(divider.title.uppercased())
+                .lineLimit(1)
+            if !divider.time.isEmpty {
+                Text(divider.time).monospacedDigit().layoutPriority(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .font(Theme.mono(9, .regular)).tracking(1.6)
+        .foregroundStyle(Theme.inkMuted)
+        .padding(EdgeInsets(top: 18, leading: 22, bottom: 8, trailing: 22))
+        .overlay(alignment: .top) { Rectangle().fill(Theme.hairline(0.07)).frame(height: 1) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 

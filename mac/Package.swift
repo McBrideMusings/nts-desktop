@@ -34,6 +34,12 @@ let package = Package(
             name: "TrackHold",
             path: "Sources/TrackHold"
         ),
+        // Where a tracklist crosses from one programme into another, tested on
+        // plain dates.
+        .target(
+            name: "ShowBreaks",
+            path: "Sources/ShowBreaks"
+        ),
         // The two live channels as a type, shared so NTSFirestore's filter can
         // take one without depending on the app.
         .target(
@@ -62,6 +68,7 @@ let package = Package(
                 "EpisodeMatch",
                 "StallWatch",
                 "TrackHold",
+                "ShowBreaks",
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
             path: "Sources/NTSRadio",
@@ -106,6 +113,11 @@ let package = Package(
             name: "StallWatchTests",
             dependencies: ["StallWatch"],
             path: "Tests/StallWatchTests"
+        ),
+        .testTarget(
+            name: "ShowBreaksTests",
+            dependencies: ["ShowBreaks"],
+            path: "Tests/ShowBreaksTests"
         ),
         .testTarget(
             name: "TrackHoldTests",

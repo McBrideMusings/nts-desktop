@@ -42,7 +42,7 @@ osascript -e 'tell application "NTS Radio" to get state' | jq .
 Grouped by what they answer:
 
 - **Playback** — `source`, `sourceName`, `playing`, `rendering`, `position`, `duration`, `seekable`, `bufferSeconds`, `volume`, `volumeSlider`, `volumeCurve`, `volumeSteepness`, `muted`, `episodeStream`, `episodeLoading`, `episodeError`, `episodeURL`
-- **Tracklist** — `trackLead` (`"title"` or `"artist"`: which line leads a row; `currentTrack` and `pendingTrack` stay "artist — title" either way), `currentTrack`, `trackCount`, `pendingTrack`, `pendingSeconds`
+- **Tracklist** — `trackLead` (`"title"` or `"artist"`: which line leads a row; `currentTrack` and `pendingTrack` stay "artist — title" either way), `currentTrack`, `trackCount`, `showDividers` (a live channel's headings for tracks that started before the current show, as `"row 3: 13:00 – 15:00 <title>"`; empty otherwise), `pendingTrack`, `pendingSeconds`
 - **Window** — `pane`, `tracksOpen`, `windowVisible`, `windowContentAttached`, `catalogOpen`, `catalogTab`, `catalogQuery`, `catalogDetail`, `detailTags`, `detailError`, `settingsVisible`, `settingsPane`, `knobAngle`
 - **Catalog** — `catalogRows`, `catalogFirstRows`, `savedCount`, `savedKeys` (every saved item's id in the Saved tab's order — `show:<alias>`, `mixtape:<alias>`, `episode:<show>/<episode>`; a `save` puts its item first), `mixtapeCount`, `genreCount`, `moodCount`, `channels`, `onAir`, `nextUp`, `scheduleChannel`, `scheduleDays`, `scheduleEnded` (slots in the timeline whose end has passed — 0 except for the second after a changeover and the minute after a wake from sleep), `showIndex`
 - **Explore** — `exploreMood`, `exploreGenres`, `exploreMusicOnly`, `exploreFocused`, `exploreLoaded`, `exploreTotal`

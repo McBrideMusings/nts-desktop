@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A live channel's tracklist marks where it crosses into an earlier programme: a
+  divider carries that show's name, start and end time above the tracks that
+  started in it, and "Not in the schedule" above tracks that fall in a hole in
+  the published grid. Mixtapes and episodes have no dividers, nor does a channel
+  whose schedule has not loaded. The `state` blob lists the headings as
+  `showDividers`.
 - Auto-update via Sparkle: a "Check for Updates…" item in the status menu and
   the main app menu, plus a toggle and button in Settings ▸ General. CI signs
   every tagged release's DMG (EdDSA) and publishes an appcast to

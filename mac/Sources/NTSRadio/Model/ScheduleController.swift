@@ -83,7 +83,7 @@ final class ScheduleController: ObservableObject {
         for number in ChannelNumber.allCases {
             guard let slots = grids[number] else { continue }
             let head = catalog[number].onAir?.id
-            catalog[number].upcoming = slots.filter { ($0.end ?? .distantPast) > now }
+            catalog[number].replaceGrid(slots, now: now)
             if catalog[number].onAir?.id != head { refreshDetail(number) }
             // Every slot names its show; folding those in is how the index covers
             // shows past the 1012 the shows endpoint will hand out.
@@ -108,9 +108,8 @@ final class ScheduleController: ObservableObject {
     /// the grid — so this is idempotent and can run as often as it likes.
     func advanceSlots(now: Date = Date()) {
         for number in ChannelNumber.allCases {
-            let live = catalog[number].upcoming.drop { ($0.end ?? .distantFuture) <= now }
-            guard live.first?.id != catalog[number].onAir?.id else { continue }
-            catalog[number].upcoming = Array(live)
+            guard catalog[number].headHasEnded(now) else { continue }
+            catalog[number].retire(now: now)
             refreshDetail(number)
         }
     }

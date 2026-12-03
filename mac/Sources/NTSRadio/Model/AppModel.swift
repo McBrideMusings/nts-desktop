@@ -1,4 +1,5 @@
 import SwiftUI
+import ShowBreaks
 import Combine
 import NTSFirestore
 import EpisodeMatch
@@ -363,6 +364,23 @@ final class AppModel: ObservableObject {
             return tracklist.tracks.last { ($0.offsetSeconds ?? 0) <= engine.position }
         }
         return tracklist.tracks.first
+    }
+
+    /// The dividers a live channel's tracklist carries, by the row each sits
+    /// above: the programme that row and the ones under it started in, when it
+    /// is not the one the drawer's heading names. Empty for any other source.
+    var showDividers: [Int: ShowDivider] {
+        guard case .channel = selection, let channel = currentChannel else { return [:] }
+        let slots = (Array(channel.upcoming.prefix(2)) + channel.aired)
+            .filter { ($0.start ?? .distantFuture) < ($0.end ?? .distantPast) }
+        let breaks = ShowBreaks.find(
+            starts: tracklist.tracks.map(\.startedAt),
+            shows: slots.map { DateInterval(start: $0.start!, end: $0.end!) },
+            header: slots.firstIndex { $0.start == channel.onAir?.start })
+        return Dictionary(uniqueKeysWithValues: breaks.map { b in
+            (b.row, b.show.map { ShowDivider(title: slots[$0].title, time: slots[$0].startEnd) }
+                ?? ShowDivider(title: "Not in the schedule", time: ""))
+        })
     }
 
     // MARK: Actions

@@ -21,6 +21,9 @@ struct StateSnapshot: Codable {
     var subtitle: String
     var currentTrack: String
     var trackCount: Int
+    /// The earlier-programme headings in a live channel's tracklist, top first:
+    /// "row 3: 13:00 – 15:00 Title".
+    var showDividers: [String]
     /// The secondary label's link — the nts.live episode page for a mixtape's
     /// current source episode (resolved from the sitemap when Firestore left
     /// the aliases empty). Empty when there is none to show.
@@ -294,6 +297,9 @@ extension AppModel {
             subtitle: subtitle,
             currentTrack: track.map { "\($0.artist) — \($0.title)" } ?? "",
             trackCount: tracklist.tracks.count,
+            showDividers: showDividers.sorted { $0.key < $1.key }.map { row, d in
+                "row \(row): " + [d.time, d.title].filter { !$0.isEmpty }.joined(separator: " ")
+            },
             episodeURL: nowPlayingEpisodeURL?.absoluteString ?? "",
             bufferSeconds: (engine.bufferedAhead * 10).rounded() / 10,
             pendingTrack: tracklist.pendingTrack?.name ?? "",

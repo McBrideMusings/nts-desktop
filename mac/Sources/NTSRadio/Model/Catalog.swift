@@ -1,4 +1,5 @@
 import SwiftUI
+import ShowBreaks
 import NTSChannel
 
 // MARK: - Mixtape
@@ -59,6 +60,45 @@ struct Channel: Identifiable, Hashable {
     /// clock — which is what the now-playing poll used to do, handing back the
     /// finished programme for up to fifteen minutes after every changeover.
     var upcoming: [NTSAPI.Broadcast] = []
+
+    /// Programmes that finished in the last two days, newest first — what the
+    /// tracklist names its older rows from.
+    // hack: the schedule payload starts on Monday, so a Monday launch cannot name Sunday's shows; needs another source of past slots.
+    private(set) var aired: [NTSAPI.Broadcast] = []
+
+    private static let airedMaxAge: TimeInterval = 48 * 3600
+
+    /// Take a freshly fetched grid. What had finished on the old one is kept
+    /// too: the new payload may no longer reach back to it.
+    mutating func replaceGrid(_ slots: [NTSAPI.Broadcast], now: Date) {
+        let finished = (upcoming + slots).filter { Self.hasEnded($0, now) }
+        // A slot with no end can never be retired, so it never enters the grid.
+        upcoming = slots.filter { ($0.end ?? .distantPast) > now }
+        remember(finished, now: now)
+    }
+
+    /// Whether the head of the grid is due to be retired.
+    func headHasEnded(_ now: Date) -> Bool {
+        upcoming.first.map { Self.hasEnded($0, now) } ?? false
+    }
+
+    /// Drop the programmes that have finished off the head of the grid.
+    mutating func retire(now: Date) {
+        let finished = upcoming.prefix { Self.hasEnded($0, now) }
+        upcoming.removeFirst(finished.count)
+        remember(Array(finished), now: now)
+    }
+
+    private static func hasEnded(_ slot: NTSAPI.Broadcast, _ now: Date) -> Bool {
+        (slot.end ?? .distantFuture) <= now
+    }
+
+    private mutating func remember(_ finished: [NTSAPI.Broadcast], now: Date) {
+        aired = ShowBreaks.history(aired + finished, now: now, maxAge: Self.airedMaxAge) { slot in
+            guard let start = slot.start, let end = slot.end else { return nil }
+            return (start, end)
+        }
+    }
 
     /// Decoration for whatever is on now. Ignored unless it still matches.
     var detail: SlotDetail? = nil
