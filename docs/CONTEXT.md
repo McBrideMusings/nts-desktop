@@ -70,9 +70,9 @@ These are where two pieces of code most easily disagree. Define once, use exactl
 | **60s** | Ceiling on the held-track delay, counted from the push's arrival; the buffer has never measured near it | `TrackHold.swift:19` |
 | **120s** | Per-source tracklist cache, so returning to a channel restores it instantly | `LiveTracklist.swift:59` |
 | **48h** | How long after it ends a programme is kept to head the tracklist's older rows; the grid starts on Monday, so a Monday launch cannot name Sunday's | `Catalog.swift:69` |
-| **900s** | Schedule age before a re-fetch; matches NTS's own cache | `AppModel.swift:1122` |
-| **60s** | Schedule poll interval — the safety net behind the slot timer | `AppModel.swift:1211` |
-| **+1s** | Slot advance fires this far past the boundary, so the slot has genuinely ended | `AppModel.swift:1189` |
+| **900s** | Schedule age before a re-fetch; matches NTS's own cache | `ScheduleController.swift:44` |
+| **60s** | Schedule poll interval — the safety net behind the slot timer | `ScheduleController.swift:62` |
+| **+1s** | Slot advance fires this far past the boundary, so the slot has genuinely ended | `ScheduleController.swift:125` |
 | **15s** | Grace — silence before the first reload when no event says the stream died | `StallWatch.swift:15` |
 | **5 / 10 / 20 / 30s** | Backoff — how long a reload gets to render before the next; 30s from the fourth attempt on | `StallWatch.swift:25` |
 | **60s** | Settle — how long a reload must keep rendering before the streak counts as recovered | `StallWatch.swift:19` |
@@ -81,7 +81,7 @@ These are where two pieces of code most easily disagree. Define once, use exactl
 | **4 / 250ms** | Backfill crawl concurrency and stagger | `ShowDetailBackfill.swift:24-27` |
 | **~36.9KB** | Per show for the detail endpoint — ~68MB for the catalog, which is why the crawl runs once per machine | `ShowDetailBackfill.swift:4-6` |
 | **4** | Slot artwork fetch concurrency | `SlotArtLoader.swift:38` |
-| **12** | Page size for Explore and for a show's episodes | `ExploreLoader.swift`, `AppModel.swift:1034` |
+| **12** | Page size for Explore and for a show's episodes | `ExploreLoader.swift`, `NTSAPI.swift:754` |
 | **25fps** | Menu-bar waterline redraw, 10ms tolerance | `NTSRadioApp.swift` |
 | **0.5s** | Playback position tick | `PlayerEngine.swift:72` |
 | **22.5°** | One dial detent — 360 ÷ 16 | measured |

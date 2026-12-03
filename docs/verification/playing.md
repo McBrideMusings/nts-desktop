@@ -66,6 +66,8 @@ Not checkable by hand:
 | TRK-08 | P2 | mouse | Pausing publishes a held track at once (the held track). | Otaku playing, drawer open, a hold in progress (see TRK-01). | 1. Press pause during a hold.<br>2. Watch the top row. | It appears immediately. | — |
 | TRK-09 | P2 | mouse | An empty episode tracklist reads the same as every other empty case (edge cases) — related to **B-02**. | An older or spoken-word episode. | 1. Play it, open the drawer. | `No tracklist available`. | — |
 | TRK-10 | P2 | script | Only one track string is exposed, and no row list (driven by script). | Something playing with a tracklist. | 1. Read the whole blob. | `currentTrack` is one combined string; no row array. | pass (scripted 2026-10-03) |
+| TRK-11 | P2 | mouse+supporter | Tracks that started before the current show sit under a heading naming theirs. | NTS 1 playing, drawer open, a few minutes after a show change. | 1. Read the list top to bottom.<br>2. Compare the heading with the schedule tab. | One heading above the first older row, with that show's name and time; none above rows from the current show. | — |
+| TRK-12 | P2 | mouse+supporter | Only a live channel carries show headings. | — | 1. Open the drawer on a mixtape.<br>2. Open it on a past episode. | No heading between rows on either. | — |
 
 ## live/the-dial.md
 
