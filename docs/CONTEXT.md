@@ -94,7 +94,7 @@ These are where two pieces of code most easily disagree. Define once, use exactl
 
 ## The scripting surface
 
-**The dictionary.** Seventeen commands and eleven properties in one suite, registered by `NSAppleScriptEnabled` and `OSAScriptingDefinition` (`Info.plist:29-32`). `mac/Resources/NTSRadio.sdef` is canonical for terminology; `Scripting.swift` implements it. **A command exists only if both are present.** See [automation.md](automation.md).
+**The dictionary.** Twenty-one commands and sixteen properties in one suite, registered by `NSAppleScriptEnabled` and `OSAScriptingDefinition` (`Info.plist:29-32`). `mac/Resources/NTSRadio.sdef` is canonical for terminology; `Scripting.swift` implements it. **A command exists only if both are present.** See [automation.md](automation.md).
 
 **The state blob.** One JSON object describing the whole app, returned by `state` and by every command, so one call acts and reports.
 

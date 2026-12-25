@@ -78,16 +78,16 @@ Not checkable by hand:
 
 | ID | P | Device | Claim | Setup | Steps | Expected | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| DICT-01 | P1 | mouse | Script Editor shows the dictionary (discovering it). | — | 1. Open Script Editor.<br>2. File → Open Dictionary → NTS Radio. | All 17 commands and 11 properties listed with their descriptions. | — |
+| DICT-01 | P1 | mouse | Script Editor shows the dictionary (discovering it). | — | 1. Open Script Editor.<br>2. File → Open Dictionary → NTS Radio. | All 21 commands and 16 properties listed with their descriptions. | — |
 | DICT-02 | P1 | mouse | Shortcuts cannot see the app (discovering it) — **B-06**. | — | 1. Open Shortcuts.<br>2. Search the action list for "NTS". | No NTS Radio actions. Record what appears. | — |
 | DICT-03 | P1 | script | `set volume to N` fails; `set its volume to N` works (the volume collision) — **B-03**. | App running. | 1. `set volume to 30`.<br>2. `set its volume to 30`.<br>3. `get volume`. | Step 1 errors `-2741`. Step 2 succeeds. Step 3 reads 30. | pass (scripted 2026-10-03) |
 | DICT-04 | P1 | script | Every command answers with the same state blob (the state blob). | App running. | 1. Run `state`, `tune to "channel:1"`, `show pane "live"` and `open catalog` in turn.<br>2. Compare the replies' shape. | All four return the same ~2.7KB JSON object. | pass (scripted 2026-10-03) |
 | DICT-05 | P1 | script | Argument errors name the valid values (errors). | App running. | 1. `open catalog showing "search"`.<br>2. `filter explore genres {"nonsense"}`.<br>3. `seek to 1800` on a channel. | `-1703` naming explore/schedule/saved; `-1703` naming `browse genre "Kosmische"`; `-1708` naming the continuous streams. | pass (scripted 2026-10-03) |
 | DICT-06 | P1 | script | Parameters are type-checked before the command runs (errors). | An episode tuned. | 1. `seek to "half"`.<br>2. `seek to true`.<br>3. Read `position` after each. | Both raise `-1700`; `position` does not jump to 0. | pass (scripted 2026-10-03) |
 | DICT-07 | P1 | script | Opening a show does not report its episodes (automation gaps) — **B-01**. | Explore showing. | 1. `open show "anz"`.<br>2. Read `catalogDetail`, `catalogRows`, `catalogFirstRows`. | `catalogDetail: "show:anz"`; rows still Explore's. Record. | pass (scripted 2026-10-03; confirms B-01) |
-| DICT-08 | P2 | script | All thirteen properties besides `state` read individually (the eleven properties). | Something playing. | 1. `get` each of the thirteen in turn. | All return a value; none errors. | pass (scripted 2026-10-03) |
+| DICT-08 | P2 | script | All fifteen properties besides `state` read individually (the sixteen properties). | Something playing. | 1. `get` each of the fifteen in turn. | All return a value; none errors. | pass (scripted 2026-12-25) |
 | DICT-09 | P2 | script | Addressing a quit app launches it (edge cases). | App not running. | 1. `osascript -e 'tell application "NTS Radio" to get state'`. | The app launches and answers. | pass (scripted 2026-10-03) |
-| DICT-10 | P2 | script | The six writable properties are writable; the other seven are not (the eleven properties). | App running. | 1. `set muted to true`.<br>2. `set auto checks for updates to true`.<br>3. Attempt `set playing to true`.<br>4. Attempt `set source to "channel:1"`. | The first two succeed; the last two error. | pass (scripted 2026-10-03) |
+| DICT-10 | P2 | script | The eight writable properties are writable; the other eight are not (the sixteen properties). | App running. | 1. `set muted to true`.<br>2. `set auto checks for updates to true`.<br>3. Attempt `set playing to true`.<br>4. Attempt `set source to "channel:1"`. | The first two succeed; the last two error. | pass (scripted 2026-12-25) |
 
 Not checkable by hand:
 
