@@ -59,8 +59,8 @@ dot is the signed-in state. Before touching the Settings window read
 `NSToolbar` for the tabs, one hosted view whose pane changes, never resize by
 hand).
 
-There is a main menu (`AppDelegate.installMainMenu`) even though an agent app
-never draws one: it is the only place a key equivalent can live, and without it
+There is a main menu (`AppDelegate.installMainMenu`) even though the app draws
+none while it shows in the menu bar only: it is the only place a key equivalent can live, and without it
 ⌘, opened nothing, ⌘W closed nothing, and the sign-in fields had no ⌘V.
 
 - **Vocabulary, the load-bearing numbers, and things that look like bugs and
@@ -122,4 +122,4 @@ never draws one: it is the only place a key equivalent can live, and without it
   take. Adding a command means editing both halves, plus a verb in
   `mac/drive.sh`. Only the installed `.app` carries the dictionary — `admin
   dev`'s bare binary answers nothing.
-- **Verifying a change: `.claude/skills/project-verify/SKILL.md`** shadows the bundled `verify` skill, which is marked `disable-model-invocation` and so only runs when the user types `/verify` — stalling any unattended `implement` / `iterate` / `orchestrate` pass. The project version carries this app's build-install-drive-observe recipe: the scripting calls above, the pixel-scan technique for the menu-bar status item (it owns no enumerable window, and no scripted surface either), and the locked-display check that otherwise yields an all-black screenshot at exit 0.
+- **Verifying a change: `.claude/skills/project-verify/SKILL.md`** shadows the bundled `verify` skill, which is marked `disable-model-invocation` and so only runs when the user types `/verify` — stalling any unattended `implement` / `iterate` / `orchestrate` pass. The project version carries this app's build-install-drive-observe recipe: the scripting calls above, the pixel-scan technique for the menu-bar status item (it owns no enumerable window, and `state` reports only whether it is shown), and the locked-display check that otherwise yields an all-black screenshot at exit 0.

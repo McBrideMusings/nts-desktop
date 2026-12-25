@@ -86,11 +86,14 @@ private struct GeneralSettings: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Toggle("Open NTS Radio at login", isOn: $prefs.startOnLogin)
                     Toggle("Resume playback on launch", isOn: $prefs.resumeLastSource)
-                    Toggle("Show in Dock", isOn: $prefs.showInDock)
-                    Text("With the Dock icon hidden, NTS Radio lives in the menu bar only.")
-                        .settingsNote()
                 }
             }
+
+            Picker("Show in:", selection: $prefs.presence) {
+                ForEach(Presence.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
 
             Divider().padding(.vertical, 6)
 

@@ -20,7 +20,7 @@ import AppKit
 /// windows through `CGWindowListCopyWindowInfo` after `open settings` returned
 /// showed the radio window and nothing else. The scene hangs off the app menu,
 /// and this app spends most of its life as an agent
-/// (`NSApp.setActivationPolicy(.accessory)` whenever "Show in Dock" is off),
+/// (`NSApp.setActivationPolicy(.accessory)` while it shows in the menu bar only),
 /// where there is no app menu for it to hang off.
 @MainActor
 final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {

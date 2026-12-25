@@ -270,6 +270,7 @@ def restore(base):
         ("set", "muted", str(base["muted"]).lower()),
         ("set", "auto-checks-for-updates", str(base["autoChecksForUpdates"]).lower()),
         ("set", "track-lead", base["trackLead"]),
+        ("set", "show-in", base["showIn"]),
     ]
     args = ["filter"]
     if base["exploreMood"]:

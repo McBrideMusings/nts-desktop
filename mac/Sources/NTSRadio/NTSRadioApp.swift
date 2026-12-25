@@ -19,6 +19,9 @@ struct NTSRadioApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
+    /// The delegate, for the scripting layer: `NSApp.delegate` is SwiftUI's own
+    /// wrapper, not this object.
+    private(set) static weak var current: AppDelegate?
     private var model: AppModel!
     private var statusItem: NSStatusItem!
     private var windowController: RadioWindowController!
@@ -50,16 +53,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         // starts Sparkle's scheduled background checks (`SparkleUpdates`).
         let model = AppModel.shared
         self.model = model
+        Self.current = self
 
         installMainMenu()
-
-        // Menu-bar presence is always on; the Dock icon is user-controlled
-        // (Settings ▸ Show in Dock) and persisted. The AppDelegate owns the
-        // activation policy — this sink fires immediately with the saved value
-        // (initial apply) and again whenever the toggle flips.
-        model.preferences.$showInDock
-            .sink { NSApp.setActivationPolicy($0 ? .regular : .accessory) }
-            .store(in: &bag)
 
         // Builds no window yet; the first show does.
         windowController = RadioWindowController(model: model)
@@ -78,12 +74,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
 
+        // Both sinks come after `statusItem` is assigned, because each fires
+        // immediately with the current value.
+        model.preferences.$presence
+            .sink { [weak self] in self?.apply($0) }
+            .store(in: &bag)
+
         // The waterline moves only while audio is genuinely rendering, not merely
         // while the play button is down — so a stalled stream visibly stops instead
-        // of running on through the silence. Subscribed after `statusItem` is
-        // assigned, because this fires immediately with the current value.
+        // of running on through the silence. A hidden icon is never animated.
         model.engine.$isRendering
-            .sink { [weak self] in self?.setStatusItemAnimating($0) }
+            .combineLatest(model.preferences.$presence)
+            .sink { [weak self] rendering, presence in
+                self?.setStatusItemAnimating(rendering && presence.showsMenuBarIcon)
+            }
             .store(in: &bag)
 
         // The badge names the source, so it has to follow a source change that
@@ -104,6 +108,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
         // Last, so the status item is already following the selection it sets.
         model.resumeLastSource()
+
+        // With no menu-bar icon the window is what a launch has to show.
+        if model.preferences.presence == .dock {
+            windowController.show(relativeTo: nil)
+        }
+    }
+
+    private func apply(_ presence: Presence) {
+        NSApp.setActivationPolicy(presence.showsDockIcon ? .regular : .accessory)
+        statusItem.isVisible = presence.showsMenuBarIcon
+        Log.app.info("""
+            presence \(presence.rawValue, privacy: .public): \
+            dockIcon=\(self.isDockIconShown) menuBarIcon=\(self.isMenuBarIconShown)
+            """)
+    }
+
+    /// What is on screen, as AppKit reports it — the state blob's `dockIcon`
+    /// and `menuBarIcon`.
+    var isDockIconShown: Bool { NSApp.activationPolicy() == .regular }
+    var isMenuBarIconShown: Bool { statusItem?.isVisible ?? false }
+
+    /// The icon to place the window under, when there is one to see.
+    private var statusButton: NSStatusBarButton? {
+        statusItem.isVisible ? statusItem.button : nil
     }
 
     /// The status item with no motion: the badge for whatever is selected, held
@@ -170,7 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let isRight = event?.type == .rightMouseUp
             || (event?.modifierFlags.contains(.control) ?? false)
         if isRight { showStatusMenu() }
-        else { windowController.toggle(relativeTo: statusItem.button) }
+        else { windowController.toggle(relativeTo: statusButton) }
     }
 
     /// Built fresh on every right-click, so the play/pause title, the mute tick
@@ -184,6 +212,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         // and Play/Mute would look live with nothing loaded.
         menu.autoenablesItems = false
 
+        addPlaybackItems(to: menu)
+
+        menu.addItem(.separator())
+        let login = NSMenuItem(title: "Open at Login", action: #selector(toggleLoginItem), keyEquivalent: "")
+        login.target = self
+        // Re-read first: System Settings can switch it off behind the app's back.
+        model.preferences.refreshStartOnLogin()
+        login.state = model.preferences.startOnLogin ? .on : .off
+        // A bare binary under `admin dev` has no bundle for launchd to register,
+        // so the item is shown dimmed there rather than failing on click.
+        login.isEnabled = model.preferences.canStartOnLogin
+        menu.addItem(login)
+        let choices = NSMenu()
+        for presence in Presence.allCases {
+            let item = NSMenuItem(title: presence.label,
+                                  action: #selector(choosePresence(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = presence.rawValue
+            item.state = model.preferences.presence == presence ? .on : .off
+            choices.addItem(item)
+        }
+        let showIn = NSMenuItem(title: "Show In", action: nil, keyEquivalent: "")
+        showIn.submenu = choices
+        menu.addItem(showIn)
+        let checkUpdates = NSMenuItem(title: "Check for Updates…",
+                                      action: #selector(checkForUpdates), keyEquivalent: "")
+        checkUpdates.target = self
+        checkUpdates.isEnabled = model.preferences.canCheckForUpdates
+        menu.addItem(checkUpdates)
+        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settings.target = self
+        menu.addItem(settings)
+        menu.addItem(.separator())
+        let quit = NSMenuItem(title: "Quit NTS Radio", action: #selector(quitApp), keyEquivalent: "")
+        quit.target = self
+        menu.addItem(quit)
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
+    }
+
+    /// Play, mute and the two live channels — the status item's menu and the
+    /// Dock icon's both open with these.
+    private func addPlaybackItems(to menu: NSMenu) {
         // Nothing loaded means there is nothing to play or silence, so both of
         // these are dimmed rather than absent — the menu keeps its shape.
         let playPause = NSMenuItem(title: model.isPlaying ? "Pause" : "Play",
@@ -208,37 +278,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             item.state = model.selection == .channel(channel.number) ? .on : .off
             menu.addItem(item)
         }
-
-        menu.addItem(.separator())
-        let login = NSMenuItem(title: "Open at Login", action: #selector(toggleLoginItem), keyEquivalent: "")
-        login.target = self
-        // Re-read first: System Settings can switch it off behind the app's back.
-        model.preferences.refreshStartOnLogin()
-        login.state = model.preferences.startOnLogin ? .on : .off
-        // A bare binary under `admin dev` has no bundle for launchd to register,
-        // so the item is shown dimmed there rather than failing on click.
-        login.isEnabled = model.preferences.canStartOnLogin
-        menu.addItem(login)
-        let dock = NSMenuItem(title: "Show in Dock", action: #selector(toggleDock), keyEquivalent: "")
-        dock.target = self
-        dock.state = model.preferences.showInDock ? .on : .off
-        menu.addItem(dock)
-        let checkUpdates = NSMenuItem(title: "Check for Updates…",
-                                      action: #selector(checkForUpdates), keyEquivalent: "")
-        checkUpdates.target = self
-        checkUpdates.isEnabled = model.preferences.canCheckForUpdates
-        menu.addItem(checkUpdates)
-        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
-        settings.target = self
-        menu.addItem(settings)
-        menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quit NTS Radio", action: #selector(quitApp), keyEquivalent: "")
-        quit.target = self
-        menu.addItem(quit)
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
     }
 
-    @objc private func toggleDock() { model.preferences.showInDock.toggle() }
+    /// The Dock icon's right-click menu. AppKit adds Quit and the window list.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        guard model != nil else { return nil }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        addPlaybackItems(to: menu)
+        return menu
+    }
+
+    @objc private func choosePresence(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let presence = Presence(rawValue: raw) else { return }
+        model.preferences.presence = presence
+    }
 
     @objc private func toggleLoginItem() { model.preferences.startOnLogin.toggle() }
 
@@ -319,11 +374,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// Clicking the Dock icon (when shown) reveals the window — a Dock app with
     /// no window is a dead end.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        windowController.show(relativeTo: statusItem.button)
+        windowController.show(relativeTo: statusButton)
         return true
     }
 
-    /// Hiding the window must not quit the app — it lives on in the menu bar.
+    /// Hiding the window must not quit the app — playback carries on.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }

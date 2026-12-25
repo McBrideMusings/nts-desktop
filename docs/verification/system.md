@@ -30,7 +30,7 @@ Not checkable by hand:
 | SET-06 | P2 | mouse | Every route lands on the last-shown pane (press). | Settings open on Account, then closed. | 1. Reopen via the gear.<br>2. Close, reopen via the status menu. | Account both times, not General. | — |
 | SET-07 | P2 | mouse | Settings follows the system appearance while the radio window does not (edge cases). | Both windows open. | 1. Switch macOS between light and dark. | Settings changes; the radio window stays dark. | — |
 | SET-08 | P2 | mouse | Clicking outside does not close it (cancel and interrupt). | Settings open. | 1. Click the Desktop. | It stays open. | — |
-| SET-09 | P2 | mouse | Checkbox changes apply immediately with no Apply button (release without dragging). | Settings ▸ General. | 1. Toggle Show in Dock. | The Dock icon appears at once; there is no OK or Apply. | — |
+| SET-09 | P2 | mouse | Settings choices apply immediately with no Apply button (release without dragging). | Settings ▸ General. | 1. Choose Both under Show in. | The Dock icon appears at once; there is no OK or Apply. | — |
 | SET-10 | P3 | mouse | There is no cache control anywhere (interactions) — **B-15**. | Settings open. | 1. Read both panes in full. | No clear-cache, rebuild-index or refresh control. | — |
 
 ## system/media-keys-and-now-playing.md
@@ -72,11 +72,11 @@ Not checkable by hand:
 
 | ID | P | Device | Claim | Setup | Steps | Expected | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| DOCK-01 | P1 | mouse | Show in Dock applies live with no relaunch (Show in Dock). | Settings ▸ General, Dock icon off. | 1. Tick Show in Dock.<br>2. Watch the Dock. | An icon appears at once. | — |
-| DOCK-02 | P1 | mouse | Turning it on reveals the main menu (edge cases). | Dock icon off. | 1. Note the menu bar.<br>2. Tick Show in Dock and bring the app forward. | An application menu appears for the first time. | — |
-| DOCK-03 | P2 | mouse | Clicking the Dock icon raises the radio window (edge cases). | Dock icon on, window dismissed. | 1. Click the Dock icon. | The radio window appears. | — |
+| DOCK-01 | P1 | script | Show in applies live with no relaunch (Show in). | Settings ▸ General, Menu bar chosen. | 1. `set show-in` to dock, menu-bar, both, then `nowhere`. | `dockIcon` and `menuBarIcon` match each choice with no relaunch; `nowhere` is error -1703. | pass (scripted 2026-12-25) |
+| DOCK-02 | P1 | mouse | A Dock choice reveals the main menu (edge cases). | Menu bar chosen. | 1. Note the menu bar.<br>2. Choose Both and bring the app forward. | An application menu appears for the first time. | — |
+| DOCK-03 | P2 | mouse | Clicking the Dock icon raises the radio window (edge cases). | Dock or Both chosen, window dismissed. | 1. Click the Dock icon. | The radio window appears. | — |
 | DOCK-04 | P1 | mouse | Open at login reports off when approval is withdrawn (Open at login). | Open at login ticked. | 1. Switch it off in System Settings ▸ General ▸ Login Items.<br>2. Return to the app's Settings and read the checkbox. | Unticked. Note whether it needed a relaunch. | — |
-| DOCK-05 | P2 | mouse | The app actually starts at login (Open at login). | Open at login ticked, app quit. | 1. Log out and back in.<br>2. Check the menu bar. | The icon is there. | — |
-| DOCK-06 | P1 | script | Neither setting is scriptable or reported (driven by script) — **B-12**. | — | 1. Read the whole blob.<br>2. Read the dictionary. | No `showInDock`, no `startOnLogin`, no command for either. | pass (scripted 2026-10-03) |
-| DOCK-07 | P2 | mouse | Both settings appear in the status menu too (interactions). | — | 1. Right-click the menu-bar icon. | Open at Login and Show in Dock, reflecting the current state. | — |
-| DOCK-08 | P3 | mouse | The menu-bar icon cannot be hidden (edge cases). | Settings ▸ General. | 1. Read the pane for any hide-icon control. | None. | — |
+| DOCK-05 | P2 | mouse | The app actually starts at login (Open at login). | Open at login ticked, app quit. | 1. Log out and back in.<br>2. Check the menu bar. | The app is running where Show in puts it: the icon, the Dock, or both. With Dock the radio window is open. | — |
+| DOCK-06 | P1 | script | Show in is scriptable and reported; Open at Login is neither — **B-12**. | — | 1. Read the whole blob.<br>2. Read the dictionary. | `showIn`, `dockIcon`, `menuBarIcon` and a `show in` property; nothing for Open at Login. | pass (scripted 2026-12-25) |
+| DOCK-07 | P2 | mouse | Both settings appear in the status menu too (interactions). | — | 1. Right-click the menu-bar icon. | Open at Login and a Show In submenu, reflecting the current state. | — |
+| DOCK-08 | P3 | mouse | Dock alone stays fully usable (edge cases). | Dock chosen. | 1. Right-click the Dock icon.<br>2. Quit and relaunch. | Play/Pause, Mute, Live 1 and Live 2 work from the Dock menu; the radio window opens on launch. | — |

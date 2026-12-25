@@ -11,7 +11,7 @@ final class RadioWindowController: NSObject, NSWindowDelegate {
     private let model: AppModel
     /// Nil until the window is first shown. Drawing any SwiftUI first brings up
     /// RenderBox's Metal device, a large transient GPU allocation, so a launch
-    /// that never opens the window must not build it. Read this to ask about
+    /// that does not open the window must not build it. Read this to ask about
     /// the window; call `builtWindow()` only to put it on screen.
     private var built: KeyableWindow?
     /// The radio UI while the window is off screen. An ordered-out window
@@ -181,7 +181,7 @@ final class RadioWindowController: NSObject, NSWindowDelegate {
         Log.app.info("script open window: \(before, privacy: .public) -> \(window.scriptLogState, privacy: .public)")
     }
 
-    /// Take the window off screen. The app lives on in the menu bar.
+    /// Take the window off screen. The app keeps running.
     func hide() {
         guard let window = built else {
             Log.app.info("script close window: never shown")

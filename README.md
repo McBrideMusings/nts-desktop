@@ -41,8 +41,8 @@ brew install --cask nts-radio
 drag **NTS Radio** into `/Applications`.
 
 The app has no Dock icon by default — after launching it, look for the square at
-the right end of your menu bar. Turn the Dock icon on in **Settings ▸ General ▸
-Show in Dock** if you would rather have one.
+the right end of your menu bar. **Settings ▸ General ▸ Show in** puts it in the
+menu bar, the Dock or both.
 
 Requires macOS 15 (Sequoia) or later.
 

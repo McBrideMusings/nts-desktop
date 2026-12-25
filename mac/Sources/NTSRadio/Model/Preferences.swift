@@ -25,7 +25,7 @@ final class Preferences: ObservableObject {
             exponent: defaults.object(forKey: Keys.curveExponent) as? Double ?? VolumeCurve.defaultExponent
         ).clamped
         trackLead = TrackLead(rawValue: defaults.string(forKey: Keys.trackLead) ?? "") ?? .title
-        showInDock = defaults.bool(forKey: Keys.showInDock)
+        presence = Presence(rawValue: defaults.string(forKey: Keys.presence) ?? "") ?? .menuBar
         resumeLastSource = defaults.bool(forKey: Keys.resumeLastSource)
         startOnLogin = loginItem.isEnabled
         // Dragging the volume slider writes the gain on every frame; only the
@@ -68,7 +68,7 @@ final class Preferences: ObservableObject {
         static let curveKind = "volumeCurve"
         static let curveExponent = "volumeExponent"
         static let trackLead = "trackLead"
-        static let showInDock = "showInDock"
+        static let presence = "presence"
         static let exploreFilters = "exploreFilters"
         static let resumeLastSource = "resumeLastSource"
         static let lastSource = "lastSource"
@@ -126,11 +126,10 @@ final class Preferences: ObservableObject {
         didSet { defaults.set(trackLead.rawValue, forKey: Keys.trackLead) }
     }
 
-    /// Whether the app also shows a Dock icon (and app-switcher entry). Off by
-    /// default — the app lives primarily in the menu bar. The AppDelegate
-    /// observes it and owns applying the activation policy.
-    @Published var showInDock: Bool {
-        didSet { defaults.set(showInDock, forKey: Keys.showInDock) }
+    /// Where the app shows itself. The AppDelegate observes it and owns
+    /// applying it to the activation policy and the status item.
+    @Published var presence: Presence {
+        didSet { defaults.set(presence.rawValue, forKey: Keys.presence) }
     }
 
     /// What Explore is filtered to. Read once at launch; `ExploreLoader` owns

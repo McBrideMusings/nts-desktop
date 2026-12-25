@@ -1,6 +1,6 @@
 # Automating NTS Radio
 
-NTS Radio can be driven entirely without a mouse. It ships an AppleScript dictionary — eighteen commands and eleven properties — and **every command answers with the same JSON description of the whole app**, so one call both acts and reports.
+NTS Radio can be driven entirely without a mouse. It ships an AppleScript dictionary — twenty-one commands and sixteen properties — and **every command answers with the same JSON description of the whole app**, so one call both acts and reports.
 
 This is a supported surface, not a debug hatch. Build a Keyboard Maestro macro, a Stream Deck button, a login script that tunes NTS 1 in the morning.
 
@@ -46,7 +46,7 @@ Grouped by what they answer:
 - **Window** — `pane`, `tracksOpen`, `windowVisible`, `windowContentAttached`, `catalogOpen`, `catalogTab`, `catalogQuery`, `catalogDetail`, `detailTags`, `detailError`, `settingsVisible`, `settingsPane`, `knobAngle`
 - **Catalog** — `catalogRows`, `catalogFirstRows`, `savedCount`, `savedKeys` (every saved item's id in the Saved tab's order — `show:<alias>`, `mixtape:<alias>`, `episode:<show>/<episode>`; a `save` puts its item first), `mixtapeCount`, `genreCount`, `moodCount`, `channels`, `onAir`, `nextUp`, `scheduleChannel`, `scheduleDays`, `scheduleEnded` (slots in the timeline whose end has passed — 0 except for the second after a changeover and the minute after a wake from sleep), `showIndex`
 - **Explore** — `exploreMood`, `exploreGenres`, `exploreMusicOnly`, `exploreFocused`, `exploreLoaded`, `exploreTotal`
-- **App** — `signedIn`, `syncedWithAccount`, `outage`, `running`, `autoChecksForUpdates`, `canCheckForUpdates`, `resumeLastSource`, `lastSource` (the `mixtape:<alias>` or `channel:<n>` launch would tune; `""` once `stop` or an episode leaves nothing to resume)
+- **App** — `showIn` (`"menu-bar"`, `"dock"` or `"both"`), `dockIcon`, `menuBarIcon` (which icons are on screen), `signedIn`, `syncedWithAccount`, `outage`, `running`, `autoChecksForUpdates`, `canCheckForUpdates`, `resumeLastSource`, `lastSource` (the `mixtape:<alias>` or `channel:<n>` launch would tune; `""` once `stop` or an episode leaves nothing to resume)
 - **Logs** — `logDirectory`, `recordedSources`
 - **Recovery** — `recovery`: `endless` (a channel or mixtape is loaded, the only kind that is ever reloaded), `attempts` (reloads since audio last came out and held for 60 seconds; 0 when nothing is being recovered), `reason` and `lastAttempt` (what set off the latest reload, and when), `recoveries` and `lastRecovered` (streaks since launch that ended with audio back for 60 seconds), `network` (`satisfied`, `unsatisfied` or `unknown`). Times are ISO 8601 in UTC, `""` when it has not happened yet.
 
@@ -175,7 +175,7 @@ osascript -e 'tell application "NTS Radio" to check for updates'
 
 Eight are read-only: `state`, `playing`, `rendering`, `source`, `source name`, `current track`, `window visible`, `knob angle`.
 
-Seven are writable:
+Eight are writable:
 
 ```bash
 osascript -e 'tell application "NTS Radio" to set its volume to 30'
@@ -185,6 +185,7 @@ osascript -e 'tell application "NTS Radio" to set muted to true'
 osascript -e 'tell application "NTS Radio" to set auto checks for updates to true'
 osascript -e 'tell application "NTS Radio" to set track lead to "artist"'
 osascript -e 'tell application "NTS Radio" to set resume last source to true'
+osascript -e 'tell application "NTS Radio" to set show in to "both"'
 ```
 
 ### ⚠️ `set volume to 30` does not work
@@ -262,8 +263,8 @@ An episode resolves through two network hops — its page, then a signed playlis
 
 - **Read a list.** `catalogFirstRows` gives three display strings with no aliases, and opening a show does not report its episodes — so a script cannot get from "find me a show" to "play an episode of it" without querying NTS's API itself. This is [#89](https://github.com/McBrideMusings/nts-desktop/issues/89), the largest gap.
 - **Gesture.** No drag, hover or scroll.
-- **See the menu-bar icon.** It owns no window and answers no property.
-- **Set Show in Dock or Open at Login** — [#99](https://github.com/McBrideMusings/nts-desktop/issues/99).
+- **See the menu-bar icon.** It owns no window; `menuBarIcon` says whether it is on screen, and nothing reports what it draws.
+- **Set Open at Login** — [#99](https://github.com/McBrideMusings/nts-desktop/issues/99).
 - **Learn what a `check for updates` found** — same issue.
 - **Reach the account.** Reported, never changed. This one is deliberate.
 

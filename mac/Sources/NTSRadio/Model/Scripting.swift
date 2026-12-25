@@ -176,6 +176,21 @@ extension NSApplication {
         }
     }
 
+    @objc var ntsShowIn: String {
+        get { MainActor.assumeIsolated { AppModel.shared.preferences.presence.rawValue } }
+        set {
+            MainActor.assumeIsolated {
+                guard let presence = Presence(rawValue: newValue.lowercased()) else {
+                    let command = NSScriptCommand.current()
+                    command?.scriptErrorNumber = -1703   // errAETypeError
+                    command?.scriptErrorString = "\"\(newValue)\" is not a place to show. Use \"menu-bar\", \"dock\" or \"both\"."
+                    return
+                }
+                AppModel.shared.preferences.presence = presence
+            }
+        }
+    }
+
     @objc var ntsWindowVisible: Bool {
         MainActor.assumeIsolated { RadioWindowController.scriptTarget?.isWindowVisible ?? false }
     }

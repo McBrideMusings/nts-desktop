@@ -175,6 +175,12 @@ struct StateSnapshot: Codable {
     /// Which line leads a tracklist row — "title" or "artist".
     var trackLead: String
 
+    /// Where the app is set to show — "menu-bar", "dock" or "both" — and
+    /// which icons AppKit reports on screen.
+    var showIn: String
+    var dockIcon: Bool
+    var menuBarIcon: Bool
+
     /// Whether launch tunes `lastSource`, and the channel or mixtape it would
     /// tune — "" when idle or an episode was the last thing tuned.
     var resumeLastSource: Bool
@@ -398,6 +404,9 @@ extension AppModel {
             logDirectory: LogFiles.directory.path,
             recordedSources: recording.sources,
             trackLead: preferences.trackLead.rawValue,
+            showIn: preferences.presence.rawValue,
+            dockIcon: AppDelegate.current?.isDockIconShown ?? false,
+            menuBarIcon: AppDelegate.current?.isMenuBarIconShown ?? false,
             resumeLastSource: preferences.resumeLastSource,
             lastSource: preferences.lastSource ?? "",
             recovery: RecoverySnapshot(

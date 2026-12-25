@@ -25,7 +25,7 @@ usage: admin drive <verb> [args]
 
   state                          the whole state blob
   get <property>                 one property, e.g. get source-name
-  set <property> <value>         e.g. set volume 30, set track-lead artist
+  set <property> <value>         e.g. set volume 30, set show-in dock
   tune <source> [--wait]         mixtape:<alias> | channel:<n> | episode:<show>/<episode> | idle
   play | pause
   stop                           untune, back to idle

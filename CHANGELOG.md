@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings ▸ General ▸ Show in puts the app in the menu bar, the Dock or both;
+  the status menu has the same choice. With Dock alone the radio window opens at
+  launch and the Dock icon's menu has play, mute and the two channels. The
+  choice starts at Menu bar, including for anyone who had Show in Dock on.
+  Scripts set it with `show in` and read `showIn`, `dockIcon` and `menuBarIcon`.
 - A live channel's tracklist marks where it crosses into an earlier programme: a
   divider carries that show's name, start and end time above the tracks that
   started in it, and "Not in the schedule" above tracks that fall in a hole in

@@ -4,7 +4,7 @@ Date: 2026-08-15
 
 ## Context
 
-The app is an `.accessory` agent whenever "Show in Dock" is off, so there is
+The app is an `.accessory` agent while it shows in the menu bar only, so there is
 no app menu for the `Settings` scene to hang off, and `openSettings()`
 reports success and creates no window.
 

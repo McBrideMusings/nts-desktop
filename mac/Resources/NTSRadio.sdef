@@ -83,6 +83,11 @@
                 <cocoa key="ntsTrackLead"/>
             </property>
 
+            <property name="show in" code="pSHI" type="text"
+                      description="Where the app shows: 'menu-bar' (the default), 'dock' or 'both', the same choice as Settings ▸ General. Any other value is an error.">
+                <cocoa key="ntsShowIn"/>
+            </property>
+
             <property name="window visible" code="pWIN" type="boolean" access="r"
                       description="Whether the radio window is on screen.">
                 <cocoa key="ntsWindowVisible"/>

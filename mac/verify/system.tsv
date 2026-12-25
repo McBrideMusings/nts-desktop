@@ -4,4 +4,5 @@ MK-10	tune mixtape:slow-focus --wait ; skip 1	(.[1].source | startswith("mixtape
 UPD-03	manual	`check for updates` opens Sparkle's dialog, which takes focus, and nothing reports how the check ended — needs an `updateCheck` field (found, downloading, failed) in StateSnapshot
 UPD-05	set auto-checks-for-updates true ; set auto-checks-for-updates false	.[0].autoChecksForUpdates and (.[1].autoChecksForUpdates | not)
 UPD-07	state	.[0] | has("source") and (has("version") | not)
-DOCK-06	state ; dictionary	(.[0] | has("source") and (has("showInDock") or has("startOnLogin") | not)) and (.[1].sdef | length > 0 and (test("dock|login"; "i") | not))
+DOCK-01	set show-in dock ; set show-in menu-bar ; set show-in both ; set show-in nowhere	[.[0:3][] | [.showIn, .dockIcon, .menuBarIcon]] == [["dock",true,false],["menu-bar",false,true],["both",true,true]] and .[3].code == -1703
+DOCK-06	state ; dictionary	(.[0] | has("showIn") and (has("startOnLogin") | not)) and (.[1].sdef | (test("show in") and (test("login item|open at login"; "i") | not)))
